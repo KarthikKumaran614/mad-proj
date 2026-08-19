@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.hackmatch.theme.*
@@ -37,16 +38,7 @@ fun RegisterScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.radialGradient(
-                    colors = listOf(
-                        HMCyanLight.copy(alpha = 0.3f),
-                        HMBackground
-                    ),
-                    center = Offset(600f, 300f),
-                    radius = 1000f
-                )
-            )
+            .background(Color.White)
     ) {
         Column(
             modifier = Modifier
@@ -54,37 +46,36 @@ fun RegisterScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 32.dp)
                 .statusBarsPadding(),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            horizontalAlignment = Alignment.Start,
             verticalArrangement = Arrangement.Center
         ) {
-            Text(text = "🚀", fontSize = 48.sp)
-            Spacer(modifier = Modifier.height(8.dp))
+            IconButton(onClick = { onNavigateToLogin() }, modifier = Modifier.offset(x = (-12).dp)) {
+                Icon(Icons.Rounded.ArrowBack, contentDescription = "Back")
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
             Text(
-                text = "Join HackMatch",
+                text = "Create an\naccount",
                 style = MaterialTheme.typography.displayMedium,
                 fontWeight = FontWeight.Bold,
-                color = HMOnSurface
-            )
-            Text(
-                text = "Create your hacker profile",
-                style = MaterialTheme.typography.bodyLarge,
-                color = HMOnSurfaceVariant
+                color = HMPurple,
+                lineHeight = 44.sp
             )
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            val fieldColors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = HMCyan,
-                unfocusedBorderColor = HMOutline,
-                focusedLabelColor = HMCyan,
-                cursorColor = HMCyan
+            val fieldColors = TextFieldDefaults.colors(
+                focusedContainerColor = HMSurfaceLight,
+                unfocusedContainerColor = HMSurfaceLight,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent
             )
 
-            OutlinedTextField(
+            TextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Full Name") },
-                leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null) },
+                placeholder = { Text("First Name") },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
                 singleLine = true,
@@ -93,11 +84,10 @@ fun RegisterScreen(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            OutlinedTextField(
+            TextField(
                 value = email,
                 onValueChange = { email = it },
-                label = { Text("College Email") },
-                leadingIcon = { Icon(Icons.Rounded.Email, contentDescription = null) },
+                placeholder = { Text("Email") },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
                 singleLine = true,
@@ -107,11 +97,10 @@ fun RegisterScreen(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            OutlinedTextField(
+            TextField(
                 value = password,
                 onValueChange = { password = it },
-                label = { Text("Password") },
-                leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
+                placeholder = { Text("Password") },
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -121,11 +110,10 @@ fun RegisterScreen(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            OutlinedTextField(
+            TextField(
                 value = confirmPassword,
                 onValueChange = { confirmPassword = it },
-                label = { Text("Confirm Password") },
-                leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = null) },
+                placeholder = { Text("Re-enter Password") },
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -139,32 +127,47 @@ fun RegisterScreen(
                 Text(text = errorMessage, color = HMRed, style = MaterialTheme.typography.bodySmall)
             }
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(32.dp))
 
             Button(
                 onClick = { onRegister(name, email, password) },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = HMCyan),
+                    .height(56.dp)
+                    .background(
+                        Brush.horizontalGradient(listOf(HMRedGradientStart, HMRedGradientEnd)),
+                        RoundedCornerShape(28.dp)
+                    ),
+                shape = RoundedCornerShape(28.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                contentPadding = PaddingValues(),
                 enabled = name.isNotBlank() && email.isNotBlank() && password.isNotBlank() && password == confirmPassword
             ) {
                 Text(
-                    "Create Account",
+                    "Sign Up",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color.White
                 )
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(24.dp))
+            
+            Text(
+                text = "by Sign up you are agree with our terms & condition of use",
+                style = MaterialTheme.typography.bodySmall,
+                color = HMOnSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
 
-            Row {
-                Text("Already have an account? ", color = HMOnSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            Spacer(modifier = Modifier.height(32.dp))
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                Text("Already have account? ", color = HMOnSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    "Sign In",
-                    color = HMPurple,
+                    "Login",
+                    color = HMPink,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clickable { onNavigateToLogin() }

@@ -93,170 +93,125 @@ fun SwipeCard(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(520.dp)
+                .height(600.dp)
                 .shadow(12.dp, RoundedCornerShape(28.dp)),
             shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(containerColor = HMSurfaceCard),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
-                // Background gradient with user's avatar color — warm soft version
+                // Large Avatar / Background
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(avatarColor.copy(alpha = 0.6f), avatarColor.copy(alpha = 0.9f))
+                            )
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = user.name.split(" ").map { it.first() }.joinToString(""),
+                        color = Color.White.copy(alpha = 0.2f),
+                        fontSize = 120.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                
+                // Bottom Gradient Overlay for text readability
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(200.dp)
+                        .fillMaxHeight(0.5f)
+                        .align(Alignment.BottomCenter)
                         .background(
                             Brush.verticalGradient(
-                                colors = listOf(
-                                    avatarColor.copy(alpha = 0.25f),
-                                    avatarColor.copy(alpha = 0.08f),
-                                    Color.Transparent
-                                )
+                                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f))
                             )
                         )
                 )
 
+                // Info Overlay (Bottom Left)
                 Column(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .padding(24.dp),
-                    verticalArrangement = Arrangement.SpaceBetween
+                        .align(Alignment.BottomStart)
+                        .padding(24.dp)
+                        .fillMaxWidth(0.75f)
                 ) {
-                    // Top section — Avatar and basic info
-                    Column {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            // Avatar circle with initials
-                            Box(
-                                modifier = Modifier
-                                    .size(72.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        Brush.linearGradient(
-                                            colors = listOf(avatarColor, avatarColor.copy(alpha = 0.6f))
-                                        )
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = user.name.split(" ").map { it.first() }.joinToString(""),
-                                    color = Color.White,
-                                    fontSize = 24.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                            Column {
-                                Text(
-                                    text = user.name,
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    color = HMOnSurface,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    text = "${user.year} · ${user.college}",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = HMOnSurfaceVariant
-                                )
-                            }
-                        }
+                    Text(
+                        text = "${user.name}, ${if (user.year.contains("st") || user.year.contains("nd") || user.year.contains("rd") || user.year.contains("th")) (18..22).random() else 21}", // Random age for demo
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "${user.college} · ${user.year} Year",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.8f)
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = user.bio,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White.copy(alpha = 0.9f),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    SkillChipRow(skills = user.skillList())
+                }
 
-                        Spacer(modifier = Modifier.height(20.dp))
-
-                        // Bio
-                        Text(
-                            text = user.bio,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = HMOnSurface.copy(alpha = 0.8f),
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis
-                        )
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        // Skills
-                        Text(
-                            text = "SKILLS",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = HMOnSurfaceVariant,
-                            letterSpacing = 1.5.sp
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        SkillChipRow(skills = user.skillList())
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        // Looking for
-                        if (user.lookingFor.isNotBlank()) {
-                            Text(
-                                text = "LOOKING FOR",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = HMOnSurfaceVariant,
-                                letterSpacing = 1.5.sp
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = user.lookingFor,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = HMOnSurface.copy(alpha = 0.6f),
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+                // Action Buttons (Floating Right)
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(bottom = 24.dp, end = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    // Like Button
+                    FloatingActionButton(
+                        onClick = onSwipeRight,
+                        containerColor = HMPink,
+                        contentColor = Color.White,
+                        shape = CircleShape,
+                        modifier = Modifier.size(50.dp)
+                    ) {
+                        Icon(Icons.Rounded.Favorite, contentDescription = "Like")
+                    }
+                    
+                    // Star Button
+                    FloatingActionButton(
+                        onClick = { /* Super like */ },
+                        containerColor = HMCyan,
+                        contentColor = Color.White,
+                        shape = CircleShape,
+                        modifier = Modifier.size(44.dp)
+                    ) {
+                        Icon(Icons.Rounded.Star, contentDescription = "Star")
+                    }
+                    
+                    // Dislike Button
+                    FloatingActionButton(
+                        onClick = onSwipeLeft,
+                        containerColor = Color.White,
+                        contentColor = HMRed,
+                        shape = CircleShape,
+                        modifier = Modifier.size(44.dp)
+                    ) {
+                        Icon(Icons.Rounded.Close, contentDescription = "Dislike")
                     }
 
-                    // Bottom action buttons
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                        verticalAlignment = Alignment.CenterVertically
+                    // Info Button
+                    FloatingActionButton(
+                        onClick = { /* More info */ },
+                        containerColor = Color.White.copy(alpha = 0.2f),
+                        contentColor = Color.White,
+                        shape = CircleShape,
+                        modifier = Modifier.size(36.dp)
                     ) {
-                        // Pass button
-                        FilledIconButton(
-                            onClick = onSwipeLeft,
-                            modifier = Modifier.size(56.dp),
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = HMRed.copy(alpha = 0.1f)
-                            )
-                        ) {
-                            Icon(
-                                Icons.Rounded.Close,
-                                contentDescription = "Pass",
-                                tint = HMRed,
-                                modifier = Modifier.size(28.dp)
-                            )
-                        }
-                        // Super like button
-                        FilledIconButton(
-                            onClick = onSwipeRight,
-                            modifier = Modifier.size(48.dp),
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = HMCyan.copy(alpha = 0.1f)
-                            )
-                        ) {
-                            Icon(
-                                Icons.Rounded.Star,
-                                contentDescription = "Super Like",
-                                tint = HMCyan,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
-                        // Like button
-                        FilledIconButton(
-                            onClick = onSwipeRight,
-                            modifier = Modifier.size(56.dp),
-                            colors = IconButtonDefaults.filledIconButtonColors(
-                                containerColor = HMGreen.copy(alpha = 0.1f)
-                            )
-                        ) {
-                            Icon(
-                                Icons.Rounded.Favorite,
-                                contentDescription = "Like",
-                                tint = HMGreen,
-                                modifier = Modifier.size(28.dp)
-                            )
-                        }
+                        Text("i", fontWeight = FontWeight.Bold)
                     }
                 }
 

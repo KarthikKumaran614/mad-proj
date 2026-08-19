@@ -3,6 +3,7 @@ package com.example.hackmatch.ui.screens
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -46,14 +47,11 @@ fun SplashScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(
-                Brush.radialGradient(
+                Brush.verticalGradient(
                     colors = listOf(
-                        HMPurpleLight.copy(alpha = 0.5f),
-                        HMBackground,
-                        HMCyanLight.copy(alpha = 0.2f)
-                    ),
-                    center = Offset(540f, 960f),
-                    radius = 1200f
+                        HMRedGradientStart,
+                        HMRedGradientEnd
+                    )
                 )
             ),
         contentAlignment = Alignment.Center
@@ -64,23 +62,30 @@ fun SplashScreen(
                 .scale(scale)
                 .alpha(alpha)
         ) {
-            // Logo text
-            Text(
-                text = "⚡",
-                fontSize = 64.sp
-            )
-            Spacer(modifier = Modifier.height(16.dp))
+            // Heart Logo (Simulated with text for now, could be icon)
+            Box(
+                modifier = Modifier
+                    .size(100.dp)
+                    .background(Color.White, RoundedCornerShape(50.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "❤️",
+                    fontSize = 48.sp
+                )
+            }
+            Spacer(modifier = Modifier.height(24.dp))
             Text(
                 text = "HackMatch",
                 style = MaterialTheme.typography.displayLarge,
                 fontWeight = FontWeight.ExtraBold,
-                color = HMOnSurface
+                color = Color.White
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Find your dream hackathon team",
                 style = MaterialTheme.typography.bodyLarge,
-                color = HMOnSurfaceVariant
+                color = Color.White.copy(alpha = 0.8f)
             )
         }
     }

@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -127,14 +128,28 @@ fun HackathonDetailScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
+            val uriHandler = LocalUriHandler.current
+
+            if (hackathon.registrationUrl.isNotBlank()) {
+                Button(
+                    onClick = { uriHandler.openUri(hackathon.registrationUrl) },
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = HMRedGradientStart)
+                ) {
+                    Text("Apply to ${hackathon.name}", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
             // Join button
-            Button(
+            OutlinedButton(
                 onClick = onJoin,
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = accentColor)
+                border = androidx.compose.foundation.BorderStroke(1.dp, accentColor)
             ) {
-                Text("Find Teammates for ${hackathon.name}", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                Text("Find Teammates", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = accentColor)
             }
 
             Spacer(modifier = Modifier.height(32.dp))

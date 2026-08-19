@@ -22,23 +22,24 @@ import com.example.hackmatch.theme.*
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ProfileSetupScreen(
-    onComplete: (bio: String, skills: String, year: String, lookingFor: String) -> Unit
+    onComplete: (bio: String, skills: String, year: String, lookingFor: String, leetcodeId: String) -> Unit
 ) {
     var bio by remember { mutableStateOf("") }
+    var leetcodeId by remember { mutableStateOf("") }
     var selectedSkills by remember { mutableStateOf(setOf<String>()) }
-    var year by remember { mutableStateOf("Junior") }
+    var customSkill by remember { mutableStateOf("") }
+    var showCustomSkillDialog by remember { mutableStateOf(false) }
+    var year by remember { mutableStateOf("1st") }
     var lookingFor by remember { mutableStateOf("") }
     var yearExpanded by remember { mutableStateOf(false) }
 
-    val allSkills = listOf(
+    val allSkills = remember { mutableStateListOf(
         "Kotlin", "Java", "Python", "JavaScript", "TypeScript", "React", "Node.js",
         "Swift", "Flutter", "Dart", "Go", "Rust", "C++", "C#",
         "Android", "iOS", "Web", "Backend", "DevOps", "Cloud",
-        "ML/AI", "Data Science", "Blockchain", "Web3", "UI/UX",
-        "Figma", "Firebase", "AWS", "Docker", "MongoDB", "SQL",
-        "TensorFlow", "PyTorch", "Unity", "AR/VR", "Cybersecurity"
-    )
-    val years = listOf("Freshman", "Sophomore", "Junior", "Senior")
+        "ML/AI", "Data Science", "Blockchain", "Web3", "UI/UX"
+    ) }
+    val years = listOf("1st", "2nd", "3rd", "4th")
 
     Box(
         modifier = Modifier
@@ -91,6 +92,12 @@ fun ProfileSetupScreen(
 
             // Bio
             Text("Bio", style = MaterialTheme.typography.labelLarge, color = HMOnSurface)
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                "Your bio will be seen by all users. Make it catchy so more people want to match with you!",
+                style = MaterialTheme.typography.bodySmall,
+                color = HMPink
+            )
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedTextField(
                 value = bio,
@@ -102,6 +109,23 @@ fun ProfileSetupScreen(
                     focusedBorderColor = HMPurple, unfocusedBorderColor = HMOutline, cursorColor = HMPurple
                 ),
                 supportingText = { Text("${bio.length}/200", color = HMOnSurfaceVariant) }
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // LeetCode ID
+            Text("LeetCode ID", style = MaterialTheme.typography.labelLarge, color = HMOnSurface)
+            Spacer(modifier = Modifier.height(8.dp))
+            OutlinedTextField(
+                value = leetcodeId,
+                onValueChange = { leetcodeId = it },
+                placeholder = { Text("Enter your LeetCode username") },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = HMPurple, unfocusedBorderColor = HMOutline, cursorColor = HMPurple
+                ),
+                singleLine = true
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -135,6 +159,45 @@ fun ProfileSetupScreen(
                         )
                     )
                 }
+
+                // Custom Skill Button
+                AssistChip(
+                    onClick = { showCustomSkillDialog = true },
+                    label = { Text("+ Add More", fontSize = 12.sp) },
+                    colors = AssistChipDefaults.assistChipColors(
+                        containerColor = HMSurfaceLight,
+                        labelColor = HMPink
+                    ),
+                    border = AssistChipDefaults.assistChipBorder(enabled = true)
+                )
+            }
+
+            if (showCustomSkillDialog) {
+                AlertDialog(
+                    onDismissRequest = { showCustomSkillDialog = false },
+                    title = { Text("Add Custom Skill") },
+                    text = {
+                        OutlinedTextField(
+                            value = customSkill,
+                            onValueChange = { customSkill = it },
+                            placeholder = { Text("e.g. Kubernetes, Blender...") },
+                            singleLine = true
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            if (customSkill.isNotBlank()) {
+                                allSkills.add(customSkill)
+                                selectedSkills = selectedSkills + customSkill
+                                customSkill = ""
+                                showCustomSkillDialog = false
+                            }
+                        }) { Text("Add") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showCustomSkillDialog = false }) { Text("Cancel") }
+                    }
+                )
             }
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -156,7 +219,7 @@ fun ProfileSetupScreen(
             Spacer(modifier = Modifier.height(32.dp))
 
             Button(
-                onClick = { onComplete(bio, selectedSkills.joinToString(","), year, lookingFor) },
+                onClick = { onComplete(bio, selectedSkills.joinToString(","), year, lookingFor, leetcodeId) },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = HMPurple),

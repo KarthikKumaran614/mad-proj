@@ -18,6 +18,7 @@ data class Hackathon(
     val tags: String = "",             // Comma-separated: "AI,Web3,Health"
     val isOnline: Boolean = false,
     val registrationDeadline: String = "",
+    val registrationUrl: String = "",
     val accentColor: Long = 0xFF7C4DFF // Purple default
 )
 

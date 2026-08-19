@@ -19,6 +19,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val hackathonRepo = app.hackathonRepository
     private val matchRepo = app.matchRepository
     private val teamRepo = app.teamRepository
+    private val notificationHelper = NotificationHelper(app)
 
     companion object {
         val USER_ID_KEY = longPreferencesKey("logged_in_user_id")
@@ -138,10 +139,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun completeProfileSetup(bio: String, skills: String, year: String, lookingFor: String) {
+    fun completeProfileSetup(bio: String, skills: String, year: String, lookingFor: String, leetcodeId: String) {
         viewModelScope.launch {
             val user = _currentUser.value ?: return@launch
-            val updated = user.copy(bio = bio, skills = skills, year = year, lookingFor = lookingFor)
+            val updated = user.copy(
+                bio = bio,
+                skills = skills,
+                year = year,
+                lookingFor = lookingFor,
+                leetcodeId = leetcodeId
+            )
             userRepo.updateUser(updated)
             _currentUser.value = updated
             _needsProfileSetup.value = false
@@ -183,6 +190,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             matchRepo.recordSwipe(Swipe(swiperId = currentId, swipedId = user.id, isLike = false))
             _discoverUsers.value = _discoverUsers.value.filter { it.id != user.id }
+            
+            // Randomly simulate someone liked you back (for demo purposes)
+            if ((1..10).random() > 8) {
+                notificationHelper.showLikeNotification("A hacker")
+            }
         }
     }
 
@@ -198,6 +210,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 matchRepo.createMatch(Match(userId1 = currentId, userId2 = user.id))
                 _matchedUserName.value = user.name
                 _showMatchDialog.value = true
+                notificationHelper.showMatchNotification(user.name)
                 loadMatches()
             }
 

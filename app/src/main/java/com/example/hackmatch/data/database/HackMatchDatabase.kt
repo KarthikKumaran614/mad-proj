@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 
 @Database(
     entities = [User::class, Hackathon::class, Match::class, Message::class, Swipe::class, Team::class],
-    version = 1,
+    version = 3,
     exportSchema = false
 )
 abstract class HackMatchDatabase : RoomDatabase() {
@@ -34,7 +34,7 @@ abstract class HackMatchDatabase : RoomDatabase() {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     HackMatchDatabase::class.java,
-                    "hackmatch_database"
+                    "hackmatch_db_v3"
                 )
                     .addCallback(SeedDatabaseCallback())
                     .fallbackToDestructiveMigration()

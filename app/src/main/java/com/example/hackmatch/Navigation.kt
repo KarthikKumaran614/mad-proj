@@ -183,8 +183,8 @@ fun MainNavigation() {
 
                     entry<ProfileSetup> {
                         ProfileSetupScreen(
-                            onComplete = { bio, skills, year, lookingFor ->
-                                viewModel.completeProfileSetup(bio, skills, year, lookingFor)
+                            onComplete = { bio, skills, year, lookingFor, leetcodeId ->
+                                viewModel.completeProfileSetup(bio, skills, year, lookingFor, leetcodeId)
                             }
                         )
                     }

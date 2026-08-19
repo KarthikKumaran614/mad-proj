@@ -23,7 +23,6 @@ import com.example.hackmatch.data.model.skillList
 import com.example.hackmatch.theme.*
 import com.example.hackmatch.ui.components.SkillChipRow
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MyProfileScreen(
     user: User,
@@ -41,155 +40,136 @@ fun MyProfileScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         // Header
-        Text(
-            text = "My Profile",
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold,
-            color = HMOnSurface,
-            modifier = Modifier.padding(horizontal = 20.dp)
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = { /* Back */ }) {
+                Icon(Icons.Rounded.ArrowBack, contentDescription = "Back")
+            }
+            Spacer(modifier = Modifier.weight(1f))
+            Text(
+                text = "Profile",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = HMOnSurface
+            )
+            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.width(48.dp)) // Offset for balance
+        }
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Profile card
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = HMSurfaceCard),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        // Profile Picture with Camera Icon
+        Box(
+            modifier = Modifier.align(Alignment.CenterHorizontally)
         ) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                // Avatar
-                Box(
-                    modifier = Modifier
-                        .size(96.dp)
-                        .clip(CircleShape)
-                        .background(
-                            Brush.linearGradient(listOf(avatarColor, avatarColor.copy(alpha = 0.5f)))
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = user.name.split(" ").map { it.first() }.joinToString(""),
-                        color = Color.White,
-                        fontSize = 32.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(user.name, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = HMOnSurface)
-                Text("${user.year} · ${user.college}", style = MaterialTheme.typography.bodyMedium, color = HMOnSurfaceVariant)
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Text(user.bio, style = MaterialTheme.typography.bodyMedium, color = HMOnSurface.copy(alpha = 0.75f))
-            }
-        }
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // Skills section
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = HMSurfaceCard),
-            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-        ) {
-            Column(modifier = Modifier.padding(20.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Code, "Skills", tint = HMPurple, modifier = Modifier.size(20.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Skills", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = HMOnSurface)
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    user.skillList().forEachIndexed { i, skill ->
-                        com.example.hackmatch.ui.components.SkillChip(skill = skill, index = i)
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Looking for section
-        if (user.lookingFor.isNotBlank()) {
-            Card(
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = HMSurfaceCard),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    .size(120.dp)
+                    .clip(CircleShape)
+                    .background(
+                        Brush.linearGradient(listOf(avatarColor, avatarColor.copy(alpha = 0.5f)))
+                    ),
+                contentAlignment = Alignment.Center
             ) {
-                Column(modifier = Modifier.padding(20.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Search, "Looking for", tint = HMCyan, modifier = Modifier.size(20.dp))
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Looking For", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = HMOnSurface)
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(user.lookingFor, style = MaterialTheme.typography.bodyMedium, color = HMOnSurface.copy(alpha = 0.75f))
-                }
+                Text(
+                    text = user.name.split(" ").map { it.first() }.joinToString(""),
+                    color = Color.White,
+                    fontSize = 40.sp,
+                    fontWeight = FontWeight.Bold
+                )
             }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Contact info
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = HMSurfaceCard),
-            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-        ) {
-            Column(modifier = Modifier.padding(20.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Link, "Links", tint = HMGreen, modifier = Modifier.size(20.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Links", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = HMOnSurface)
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-                if (user.github.isNotBlank()) {
-                    Text("🔗 ${user.github}", style = MaterialTheme.typography.bodyMedium, color = HMOnSurfaceVariant)
-                    Spacer(modifier = Modifier.height(4.dp))
-                }
-                if (user.linkedin.isNotBlank()) {
-                    Text("💼 ${user.linkedin}", style = MaterialTheme.typography.bodyMedium, color = HMOnSurfaceVariant)
-                }
-                Text("📧 ${user.email}", style = MaterialTheme.typography.bodyMedium, color = HMOnSurfaceVariant)
+            
+            // Camera icon
+            FloatingActionButton(
+                onClick = { /* Edit photo */ },
+                containerColor = HMPink,
+                contentColor = Color.White,
+                shape = CircleShape,
+                modifier = Modifier
+                    .size(36.dp)
+                    .align(Alignment.BottomEnd)
+                    .offset(x = 4.dp, y = (-4).dp)
+            ) {
+                Icon(Icons.Rounded.PhotoCamera, contentDescription = "Edit photo", modifier = Modifier.size(18.dp))
             }
         }
 
         Spacer(modifier = Modifier.height(32.dp))
 
+        // Fields (Minimalist Style)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            ProfileField(label = "Name", value = user.name)
+            ProfileField(label = "College", value = user.college)
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Box(modifier = Modifier.weight(1f)) {
+                    ProfileField(label = "Year", value = user.year)
+                }
+                Box(modifier = Modifier.weight(1f)) {
+                    ProfileField(label = "LeetCode", value = user.leetcodeId.ifBlank { "Not set" })
+                }
+            }
+            ProfileField(label = "Bio", value = user.bio, isLong = true)
+            ProfileField(label = "Skills", value = user.skills.replace(",", ", "))
+            ProfileField(label = "Email", value = user.email)
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+
         // Logout button
-        OutlinedButton(
+        Button(
             onClick = onLogout,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .height(50.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = HMRed),
-            border = ButtonDefaults.outlinedButtonBorder(enabled = true).copy(brush = Brush.horizontalGradient(listOf(HMRed.copy(alpha = 0.5f), HMRed.copy(alpha = 0.5f))))
+                .padding(horizontal = 24.dp)
+                .height(56.dp),
+            shape = RoundedCornerShape(28.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = HMPink)
         ) {
-            Icon(Icons.Rounded.Logout, "Logout", modifier = Modifier.size(18.dp))
-            Spacer(modifier = Modifier.width(8.dp))
-            Text("Log Out", fontWeight = FontWeight.SemiBold)
+            Text("Log Out", fontWeight = FontWeight.Bold)
         }
 
         Spacer(modifier = Modifier.height(40.dp))
+    }
+}
+
+@Composable
+fun ProfileField(label: String, value: String, isLong: Boolean = false) {
+    Column {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = HMPink,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(start = 12.dp, bottom = 4.dp)
+        )
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = if (isLong) 80.dp else 56.dp),
+            shape = RoundedCornerShape(28.dp),
+            color = HMSurfaceLight
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp, vertical = if (isLong) 12.dp else 0.dp),
+                contentAlignment = if (isLong) Alignment.TopStart else Alignment.CenterStart
+            ) {
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = HMOnSurface
+                )
+            }
+        }
     }
 }
